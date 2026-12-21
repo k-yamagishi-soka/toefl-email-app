@@ -1,5 +1,5 @@
 // api/grade.js
-// Vercel Serverless Function: OpenAI または Gemini API で英文メールを5点満点採点
+// Vercel Serverless Function: Gemini API で英文メールを5点満点採点
 
 export default async function handler(req, res) {
   // CORS対策
@@ -68,8 +68,8 @@ ${emailBody}
 }
 `;
 
-    // Gemini API (gemini-2.5-flash) 呼び出し
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    // Gemini API (gemini-3.5-flash-lite) 呼び出し
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
 
     const response = await fetch(apiUrl, {
       method: "POST",

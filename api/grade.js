@@ -1,8 +1,7 @@
 // api/grade.js
-// Vercel Serverless Function: Gemini API で英文メールを5点満点採点
+// Vercel Serverless Function: Gemini API で英文メールを5点満点採点（厳格版）
 
 export default async function handler(req, res) {
-  // CORS対策
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -22,7 +21,6 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "問題データまたは本文が不足しています。" });
     }
 
-    // 環境変数から Gemini API キーを取得
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       return res.status(500).json({ error: "サーバーに GEMINI_API_KEY が設定されていません。" });
@@ -30,7 +28,7 @@ export default async function handler(req, res) {
 
     const prompt = `
 あなたは日本の高校（創価高校）の英語教師であり、TOEFL iBT Writingの公式採点官です。
-生徒が書いた英語のメールを、以下の【問題】と【採点基準】に基づいて厳密かつ温かく採点してください。
+生徒が書いた英語のメールを、以下の【問題】と【厳格な採点基準】に基づいて採点してください。
 
 【問題情報】
 - レベル: ${problem.stage} (問題 ${problem.id})
@@ -43,37 +41,39 @@ ${problem.reqs.map((r, i) => `  ${i + 1}. ${r}`).join("\n")}
 【生徒の解答 (Email Body)】
 ${emailBody}
 
-【採点基準（5点満点・整数）】
-- 5点: 3つの要件をすべて完全に満たし、目上の相手に対する適切な敬意・トーン（Greeting/Closing含む）、自然な語彙と文法で書かれている。
-- 4点: 3つの要件をほぼ満たし、構成・トーンも適切。小さな文法ミスはあるが意味の理解には支障がない（★合格・提出可能ライン）。
-- 3点: 要件の一部が不足しているか、トーンが不自然（カジュアルすぎる等）、または文法ミスが目立つ。
+【厳格な採点基準（5点満点・整数）】
+※目上の相手（先生・スタッフ等）にそのまま送信できるクオリティか厳しく判定してください。
+- 5点: 3つの要件を完全に満たし、トーン・敬意（Greeting/Closing含む）・語彙・文法すべてが自然で洗練されている。ネイティブが読んでも違和感がない。
+- 4点: 3つの要件をすべて満たし、トーンが丁寧で、そのまま相手へ送信しても失礼にならないレベル（小さな冠詞・スペルミス程度は許容）。★合格・提出可能ライン
+- 3点: 要件は満たしているように見えても、以下のいずれかがある場合は**必ず3点以下**にする。
+  * 命令文（例: "Tell me...", "Give me..."）や、目上の相手に対して失礼・カジュアルすぎる表現が含まれている。
+  * 意味や意図がずれる文法・語法ミスがある（例: 「必要か」と聞くべきところで "May I...?" を使う、「閉館する」に "end" を使う等）。
+  * 同じつなぎ言葉（例: "Also," の連発）の単調な繰り返しや、不自然な直訳調が目立つ。
 - 2点: 複数の要件が欠けているか、意味が伝わりにくい文が多い。
 - 1点: 内容が極めて短い、問題に合っていない、またはほぼ理解不能。
 
 【添削例（correctedEmail）作成の重要ルール】
-- 生徒の文章が4点〜5点で文法的に正しくても、**絶対にそのままコピーしないでください**。
-- あなたが「improvements（改善アドバイス）」で挙げた表現や、より自然で丁寧なネイティブレベルの接続詞・語彙・結び（例: Best regards, / Sincerely, など）を必ず反映し、一段階洗練されたモデルメールに書き換えてください。
-- 複数の質問を並べる際は、箇条書きや自然なつなぎ言葉（First, / Additionally, / Finally, など）を使って読みやすく整えてください。
+- 生徒の文章が高得点でも**絶対にそのままコピーしないでください**。
+- 改善アドバイス（improvements）で指摘した点をすべて反映し、自然で丁寧なネイティブレベルのメール（Greeting〜Closingまで）に書き換えてください。
 
 【出力形式】
 必ず以下のJSON形式のみを出力してください（マークダウンの \`\`\`json などは含めないでください）。
 
 {
-  "score": 4,
-  "passed": true,
-  "summary": "全体評価のコメント（日本語で2〜3文。温かく具体的に）",
+  "score": 3,
+  "passed": false,
+  "summary": "全体評価のコメント（日本語で2〜3文。温かくも率直に評価する）",
   "requirementsCheck": [
     { "req": "要件1の内容", "met": true, "comment": "日本語での短いコメント" },
     { "req": "要件2の内容", "met": true, "comment": "日本語での短いコメント" },
     { "req": "要件3の内容", "met": false, "comment": "日本語での短いコメント" }
   ],
   "strengths": "良かった点（日本語で具体的に）",
-  "improvements": "改善アドバイス（日本語で具体的に。次回どう直せばより自然・丁寧になるか）",
+  "improvements": "改善アドバイス（日本語で具体的に。命令文や不自然な語法があれば明確に指摘し、どう直せば自然・丁寧になるか示す）",
   "correctedEmail": "改善アドバイスを反映し、ネイティブが書くような自然で洗練された英語にブラッシュアップしたメール全文（Greeting〜Closingまで）"
 }
 `;
 
-    // Gemini API (gemini-3.5-flash-lite) 呼び出し
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
 
     const response = await fetch(apiUrl, {
@@ -82,7 +82,7 @@ ${emailBody}
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: 0.4,
+          temperature: 0.3,
           responseMimeType: "application/json"
         }
       })
@@ -109,7 +109,6 @@ ${emailBody}
       return res.status(500).json({ error: "採点結果の解析に失敗しました。" });
     }
 
-    // 4点以上で passed を確実に true にする
     parsed.passed = parsed.score >= 4;
 
     return res.status(200).json(parsed);

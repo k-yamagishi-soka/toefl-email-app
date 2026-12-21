@@ -50,6 +50,11 @@ ${emailBody}
 - 2点: 複数の要件が欠けているか、意味が伝わりにくい文が多い。
 - 1点: 内容が極めて短い、問題に合っていない、またはほぼ理解不能。
 
+【添削例（correctedEmail）作成の重要ルール】
+- 生徒の文章が4点〜5点で文法的に正しくても、**絶対にそのままコピーしないでください**。
+- あなたが「improvements（改善アドバイス）」で挙げた表現や、より自然で丁寧なネイティブレベルの接続詞・語彙・結び（例: Best regards, / Sincerely, など）を必ず反映し、一段階洗練されたモデルメールに書き換えてください。
+- 複数の質問を並べる際は、箇条書きや自然なつなぎ言葉（First, / Additionally, / Finally, など）を使って読みやすく整えてください。
+
 【出力形式】
 必ず以下のJSON形式のみを出力してください（マークダウンの \`\`\`json などは含めないでください）。
 
@@ -63,8 +68,8 @@ ${emailBody}
     { "req": "要件3の内容", "met": false, "comment": "日本語での短いコメント" }
   ],
   "strengths": "良かった点（日本語で具体的に）",
-  "improvements": "改善アドバイス（日本語で具体的に。次回どう直せば点数が上がるか）",
-  "correctedEmail": "自然な英語に添削したメール全文（Greeting〜Closingまで）"
+  "improvements": "改善アドバイス（日本語で具体的に。次回どう直せばより自然・丁寧になるか）",
+  "correctedEmail": "改善アドバイスを反映し、ネイティブが書くような自然で洗練された英語にブラッシュアップしたメール全文（Greeting〜Closingまで）"
 }
 `;
 
@@ -77,7 +82,7 @@ ${emailBody}
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: 0.3,
+          temperature: 0.4,
           responseMimeType: "application/json"
         }
       })

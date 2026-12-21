@@ -435,8 +435,8 @@
   </div>
 
   <script>
-    // ★Googleスプレッドシート連携用GASのURL（後で設定する場合はここに貼り付け）
-    const GAS_WEBAPP_URL = "";
+    // ★Googleスプレッドシート連携用GASのURL（設定済み）
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzrs2xtkmj1492erE-R_7lHkM5pMC3euEwsJ8msD6um3_vjNmfTsEsouKyOoe9xtxucbA/exec";
 
     const ALLOWED_DOMAINS = ["@soka.ed.jp", "@s.kansai.soka.ed.jp"];
     const STORAGE_KEY_USER = "soka_email_user_v1";
@@ -699,7 +699,7 @@
       submissions.push(record);
       saveSubmissions();
 
-      // GAS URLが設定されていればスプレッドシートにも送信
+      // GASへ送信してスプレッドシートに記録
       if (GAS_WEBAPP_URL) {
         try {
           await fetch(GAS_WEBAPP_URL, {

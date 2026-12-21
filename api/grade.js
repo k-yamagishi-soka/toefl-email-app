@@ -1,5 +1,5 @@
 // api/grade.js
-// Vercel Serverless Function: Gemini API で英文メールを5点満点採点（厳格版）
+// Vercel Serverless Function: Gemini API で英文メールを5点満点採点（厳格・エラー耐性強化版）
 
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -46,9 +46,9 @@ ${emailBody}
 - 5点: 3つの要件を完全に満たし、トーン・敬意（Greeting/Closing含む）・語彙・文法すべてが自然で洗練されている。ネイティブが読んでも違和感がない。
 - 4点: 3つの要件をすべて満たし、トーンが丁寧で、そのまま相手へ送信しても失礼にならないレベル（小さな冠詞・スペルミス程度は許容）。★合格・提出可能ライン
 - 3点: 要件は満たしているように見えても、以下のいずれかがある場合は**必ず3点以下**にする。
-  * 命令文（例: "Tell me...", "Give me..."）や、目上の相手に対して失礼・カジュアルすぎる表現が含まれている。
-  * 意味や意図がずれる文法・語法ミスがある（例: 「必要か」と聞くべきところで "May I...?" を使う、「閉館する」に "end" を使う等）。
-  * 同じつなぎ言葉（例: "Also," の連発）の単調な繰り返しや、不自然な直訳調が目立つ。
+  * 命令文（例: 'Tell me...', 'Give me...'）や、目上の相手に対して失礼・カジュアルすぎる表現が含まれている。
+  * 意味や意図がずれる文法・語法ミスがある（例: 「必要か」と聞くべきところで 'May I...?' を使う、「閉館する」に 'end' を使う等）。
+  * 同じつなぎ言葉（例: 'Also,' の連発）の単調な繰り返しや、不自然な直訳調が目立つ。
 - 2点: 複数の要件が欠けているか、意味が伝わりにくい文が多い。
 - 1点: 内容が極めて短い、問題に合っていない、またはほぼ理解不能。
 
@@ -56,8 +56,9 @@ ${emailBody}
 - 生徒の文章が高得点でも**絶対にそのままコピーしないでください**。
 - 改善アドバイス（improvements）で指摘した点をすべて反映し、自然で丁寧なネイティブレベルのメール（Greeting〜Closingまで）に書き換えてください。
 
-【出力形式】
-必ず以下のJSON形式のみを出力してください（マークダウンの \`\`\`json などは含めないでください）。
+【出力形式の厳守ルール】
+- 必ず有効なJSONのみを出力してください。
+- 値（コメントやアドバイス）の中で英語を引用する際は、**絶対にダブルクォーテーション (") を使わず、シングルクォーテーション (') またはカギカッコ (「」) を使用**してください。
 
 {
   "score": 3,
@@ -76,37 +77,58 @@ ${emailBody}
 
     const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
 
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: "application/json"
+    let parsed = null;
+    let lastError = null;
+
+    // 502/500対策：最大2回まで自動でやり直す（リトライ）
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.3,
+              responseMimeType: "application/json"
+            }
+          })
+        });
+
+        if (!response.ok) {
+          const errText = await response.text();
+          console.error(`Gemini API Error (attempt ${attempt}):`, errText);
+          lastError = "AI採点APIの呼び出しに失敗しました。";
+          if (attempt === 1) await new Promise(r => setTimeout(r, 1000));
+          continue;
         }
-      })
-    });
 
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error("Gemini API Error:", errText);
-      return res.status(502).json({ error: "AI採点APIの呼び出しに失敗しました。" });
-    }
+        const data = await response.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
 
-    const data = await response.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+        try {
+          parsed = JSON.parse(rawText);
+        } catch {
+          const match = rawText.match(/\{[\s\S]*\}/);
+          if (match) {
+            parsed = JSON.parse(match[0]);
+          }
+        }
 
-    let parsed;
-    try {
-      parsed = JSON.parse(rawText);
-    } catch {
-      const match = rawText.match(/\{[\s\S]*\}/);
-      parsed = match ? JSON.parse(match[0]) : null;
+        if (parsed && typeof parsed.score === "number") {
+          break; // 成功したらループを抜ける
+        } else {
+          lastError = "採点結果の解析に失敗しました。";
+        }
+      } catch (err) {
+        console.error(`Attempt ${attempt} failed:`, err);
+        lastError = err.message;
+        if (attempt === 1) await new Promise(r => setTimeout(r, 1000));
+      }
     }
 
     if (!parsed || typeof parsed.score !== "number") {
-      return res.status(500).json({ error: "採点結果の解析に失敗しました。" });
+      return res.status(502).json({ error: lastError || "採点に失敗しました。少し時間をおいて再試行してください。" });
     }
 
     parsed.passed = parsed.score >= 4;

@@ -1,64 +1,892 @@
-// ===== 25か国 世界一周データ（images/stop1.jpg ～ stop25.jpg 対応） =====
-const WORLD_TOUR_STOPS = [
-  { stop: 1,  country: "South Korea",    jp: "韓国",           flag: "🇰🇷", image: "images/stop1.jpg",  message: "Congratulations!! You've reached South Korea!" },
-  { stop: 2,  country: "China",          jp: "中国",           flag: "🇨🇳", image: "images/stop2.jpg",  message: "Congratulations!! You've reached China!" },
-  { stop: 3,  country: "Taiwan",         jp: "台湾",           flag: "🇹🇼", image: "images/stop3.jpg",  message: "Congratulations!! You've reached Taiwan!" },
-  { stop: 4,  country: "Vietnam",        jp: "ベトナム",       flag: "🇻🇳", image: "images/stop4.jpg",  message: "Congratulations!! You've reached Vietnam!" },
-  { stop: 5,  country: "Thailand",       jp: "タイ",           flag: "🇹🇭", image: "images/stop5.jpg",  message: "Congratulations!! You've reached Thailand!" },
-  { stop: 6,  country: "Singapore",      jp: "シンガポール",   flag: "🇸🇬", image: "images/stop6.jpg",  message: "Congratulations!! You've reached Singapore!" },
-  { stop: 7,  country: "Australia",      jp: "オーストラリア", flag: "🇦🇺", image: "images/stop7.jpg",  message: "Congratulations!! You've reached Australia!" },
-  { stop: 8,  country: "India",          jp: "インド",         flag: "🇮🇳", image: "images/stop8.jpg",  message: "Congratulations!! You've reached India!" },
-  { stop: 9,  country: "Italy",          jp: "イタリア",       flag: "🇮🇹", image: "images/stop9.jpg",  message: "Congratulations!! You've reached Italy!" },
-  { stop: 10, country: "Switzerland",    jp: "スイス",         flag: "🇨🇭", image: "images/stop10.jpg", message: "Congratulations!! You've reached Switzerland!" },
-  { stop: 11, country: "Germany",        jp: "ドイツ",         flag: "🇩🇪", image: "images/stop11.jpg", message: "Congratulations!! You've reached Germany!" },
-  { stop: 12, country: "France",         jp: "フランス",       flag: "🇫🇷", image: "images/stop12.jpg", message: "Congratulations!! You've reached France!" },
-  { stop: 13, country: "the UK",         jp: "イギリス",       flag: "🇬🇧", image: "images/stop13.jpg", message: "Congratulations!! You've reached the UK!" },
-  { stop: 14, country: "Spain",          jp: "スペイン",       flag: "🇪🇸", image: "images/stop14.jpg", message: "Congratulations!! You've reached Spain!" },
-  { stop: 15, country: "Morocco",        jp: "モロッコ",       flag: "🇲🇦", image: "images/stop15.jpg", message: "Congratulations!! You've reached Morocco!" },
-  { stop: 16, country: "Egypt",          jp: "エジプト",       flag: "🇪🇬", image: "images/stop16.jpg", message: "Congratulations!! You've reached Egypt!" },
-  { stop: 17, country: "Kenya",          jp: "ケニア",         flag: "🇰🇪", image: "images/stop17.jpg", message: "Congratulations!! You've reached Kenya!" },
-  { stop: 18, country: "South Africa",   jp: "南アフリカ",     flag: "🇿🇦", image: "images/stop18.jpg", message: "Congratulations!! You've reached South Africa!" },
-  { stop: 19, country: "Brazil",         jp: "ブラジル",       flag: "🇧🇷", image: "images/stop19.jpg", message: "Congratulations!! You've reached Brazil!" },
-  { stop: 20, country: "Peru",           jp: "ペルー",         flag: "🇵🇪", image: "images/stop20.jpg", message: "Congratulations!! You've reached Peru!" },
-  { stop: 21, country: "Mexico",         jp: "メキシコ",       flag: "🇲🇽", image: "images/stop21.jpg", message: "Congratulations!! You've reached Mexico!" },
-  { stop: 22, country: "the USA",        jp: "アメリカ",       flag: "🇺🇸", image: "images/stop22.jpg", message: "Congratulations!! You've reached the USA!" },
-  { stop: 23, country: "Canada",         jp: "カナダ",         flag: "🇨🇦", image: "images/stop23.jpg", message: "Congratulations!! You've reached Canada!" },
-  { stop: 24, country: "Hawaii",         jp: "ハワイ",         flag: "🇺🇸", image: "images/stop24.jpg", message: "Congratulations!! You've reached Hawaii!" },
-  { stop: 25, country: "Japan",          jp: "日本（ゴール）", flag: "🇯🇵", image: "images/stop25.jpg", message: "Congratulations!! You've made it back to Japan!" }
-];
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>H54 TOEFL Email Training</title>
+  <script src="problems.js"></script>
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --card: #ffffff;
+      --primary: #3b6ea5;
+      --primary-hover: #2d5682;
+      --accent: #e89b3c;
+      --success: #2e8b57;
+      --danger: #c94a4a;
+      --text: #2f3437;
+      --muted: #6e7681;
+      --border: #e6dfd5;
+      --soft-blue: #eef4fa;
+      --soft-amber: #fdf4e7;
+      --soft-green: #eaf6ef;
+    }
 
-// ===== 指定ストップのカードHTMLを生成するヘルパー関数 =====
-function renderTourCard(completedCount) {
-  if (completedCount <= 0) {
-    return `
-      <div class="tour-card" style="text-align:center; padding:16px;">
-        <div style="font-size:2rem;">🛫🇯🇵</div>
-        <h3 style="margin:8px 0 4px;">出発準備完了！</h3>
-        <p style="margin:0; color:#555;">最初の課題を提出して、世界一周の旅に出発しましょう。</p>
-      </div>
-    `;
-  }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
 
-  const index = Math.min(completedCount, WORLD_TOUR_STOPS.length) - 1;
-  const current = WORLD_TOUR_STOPS[index];
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-info {
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-  return `
-    <div class="tour-card" style="text-align:center; padding:16px; border-radius:12px; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
-      <div style="font-weight:bold; color:#2563eb; margin-bottom:8px;">
-        Stop ${current.stop} / ${WORLD_TOUR_STOPS.length}：${current.flag} ${current.jp}
-      </div>
-      <div style="margin:0 auto 12px; max-width:640px;">
-        <img
-          src="${current.image}"
-          alt="Stop ${current.stop} ${current.country}"
-          style="width:100%; border-radius:10px; display:block;"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
-        />
-        <div style="display:none; font-size:3rem; padding:24px 0;">${current.flag}</div>
-      </div>
-      <div style="font-size:1.25rem; font-weight:bold; color:#1f2937;">
-        ${current.message}
-      </div>
+    main {
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 0 20px 60px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    h1, h2, h3 { margin-top: 0; }
+    h2 { font-size: 1.25rem; color: #263238; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #236f45; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: #f5f0e8; }
+
+    .hidden { display: none !important; }
+
+    /* Login Card */
+    .login-box {
+      max-width: 460px;
+      margin: 60px auto;
+      text-align: center;
+    }
+    .field {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.88rem;
+      margin-top: 6px;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      background: #ece6dc;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-bar {
+      background: linear-gradient(90deg, var(--primary), #5f9cd6);
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* World Tour Card */
+    .tour-card {
+      text-align: center;
+      padding: 12px 0 4px;
+    }
+    .tour-img-wrap {
+      margin: 10px auto 12px;
+      max-width: 640px;
+    }
+    .tour-img-wrap img {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .tour-msg {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    /* Today's Task Highlight */
+    .today-card {
+      background: var(--soft-blue);
+      border: 1px solid #cddff1;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .badge-done {
+      background: var(--success);
+    }
+
+    /* Advice Summary */
+    .advice-box {
+      background: var(--soft-amber);
+      border: 1px solid #f0d7b1;
+    }
+
+    /* History List */
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .history-item:hover { background: #faf6ef; }
+    .score-pill {
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--soft-green);
+      color: var(--success);
+      font-size: 0.88rem;
+    }
+
+    /* Email Client UI */
+    .problem-panel {
+      background: #f8f5ef;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .problem-panel ul {
+      margin: 8px 0 0 18px;
+      padding: 0;
+    }
+    .mail-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      font-size: 0.93rem;
+    }
+    .mail-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .mail-label {
+      width: 70px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    textarea.mail-body {
+      width: 100%;
+      min-height: 240px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 1rem;
+      font-family: "Georgia", "Times New Roman", serif;
+      line-height: 1.65;
+      resize: vertical;
+    }
+    .editor-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Feedback Panel */
+    .feedback-card {
+      border-left: 5px solid var(--primary);
+    }
+    .feedback-card.passed { border-left-color: var(--success); }
+    .feedback-card.retry { border-left-color: var(--accent); }
+    .req-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f8f9fa;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+    .corrected-box {
+      background: #f4f7fb;
+      border: 1px solid #d5e2f0;
+      border-radius: 8px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-family: "Georgia", serif;
+      font-size: 0.95rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--card);
+      border-radius: 14px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">✉️ H54 TOEFL Email Training</div>
+    <div class="user-info hidden" id="headerUser">
+      <span id="userDisplay"></span>
+      <button class="btn btn-outline" id="logoutBtn" style="padding:6px 12px; font-size:0.82rem;">ログアウト</button>
     </div>
-  `;
-}
+  </header>
+
+  <main>
+    <!-- 1. ログイン＆カタカナ登録画面 -->
+    <section id="loginView" class="card login-box">
+      <h2>生徒ログイン</h2>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:20px;">
+        学校アカウント（<code>@soka.ed.jp</code> / <code>@s.kansai.soka.ed.jp</code>）でログインしてください。
+      </p>
+      <div class="field">
+        <label for="emailInput">メールアドレス</label>
+        <input type="email" id="emailInput" placeholder="example@soka.ed.jp" />
+      </div>
+      <div class="field">
+        <label for="nameInput">氏名（全角カタカナ）</label>
+        <input type="text" id="nameInput" placeholder="ソウカ タロウ" />
+      </div>
+      <button class="btn btn-primary" id="loginBtn" style="width:100%; margin-top:8px;">はじめる</button>
+      <div id="loginError" class="error-msg"></div>
+    </section>
+
+    <!-- 2. メイン画面（ダッシュボード） -->
+    <section id="dashboardView" class="hidden">
+      <!-- 進捗カード -->
+      <div class="card">
+        <h2>学習の進捗（世界一周の旅）</h2>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="stats-row">
+          <span id="progressText">問題 0 / 25 クリア</span>
+          <span id="avgScoreText">平均スコア: --</span>
+        </div>
+        <!-- 現在の到着地イラスト -->
+        <div id="worldTourCard" style="margin-top:16px;"></div>
+      </div>
+
+      <!-- 本日の課題 -->
+      <div class="card today-card" id="todayCard">
+        <span class="badge" id="todayBadge">本日の課題</span>
+        <h2 id="todayTitle" style="margin-bottom:6px;">問題 1：図書館の開館時間</h2>
+        <p id="todayDesc" style="margin:0 0 16px; color:#3d4852; font-size:0.95rem;"></p>
+        <button class="btn btn-primary" id="openTodayBtn">今日の問題を開く</button>
+      </div>
+
+      <!-- これまでのアドバイスのまとめ -->
+      <div class="card advice-box">
+        <h2>これまでのアドバイスのまとめ</h2>
+        <p id="adviceSummary" style="margin:0; font-size:0.95rem;">
+          まだ提出履歴がありません。最初の1問に挑戦して、AIからフィードバックをもらいましょう！
+        </p>
+      </div>
+
+      <!-- 過去の履歴 -->
+      <div class="card">
+        <h2>過去の提出履歴</h2>
+        <div id="historyList">
+          <p style="color:var(--muted); font-size:0.92rem; margin:0;">提出済みの問題がここに表示されます。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. メール作成＆採点画面 -->
+    <section id="editorView" class="hidden">
+      <button class="btn btn-outline" id="backToDashBtn" style="margin-bottom:14px;">← メイン画面に戻る</button>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span class="badge" id="editorStageBadge">Elementary</span>
+          <span style="font-size:0.88rem; color:var(--muted);" id="editorProblemNum">問題 1 / 25</span>
+        </div>
+        <h2 id="editorTitle" style="margin:6px 0 12px;"></h2>
+
+        <div class="problem-panel">
+          <strong>Situation:</strong>
+          <p id="editorSituation" style="margin:6px 0 10px;"></p>
+          <strong>Requirements（メールに必ず含める3つの内容）:</strong>
+          <ul id="editorReqs"></ul>
+        </div>
+
+        <div class="mail-header">
+          <div class="mail-row"><span class="mail-label">To:</span><span id="editorTo"></span></div>
+          <div class="mail-row"><span class="mail-label">Subject:</span><span id="editorSubject"></span></div>
+        </div>
+
+        <textarea id="emailBody" class="mail-body" placeholder="Dear Ms. Miller,&#10;&#10;...&#10;&#10;Best regards,&#10;[Your Name]"></textarea>
+
+        <div class="editor-footer">
+          <span style="font-size:0.88rem; color:var(--muted);">語数: <strong id="wordCount">0</strong> words</span>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="gradeBtn">AI採点を受ける</button>
+            <button class="btn btn-success hidden" id="submitBtn">提出（送信）する</button>
+            <button class="btn hidden" id="teacherQuickSubmitBtn" style="background:#0f766e; color:#fff;">⚡ テスト提出（教員用）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI採点結果 -->
+      <div id="feedbackPanel" class="card feedback-card hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h2 style="margin:0;">AI採点結果</h2>
+          <span style="font-size:1.4rem; font-weight:800;" id="fbScore">4 / 5</span>
+        </div>
+        <p id="fbStatusMsg" style="font-weight:700; margin-top:0;"></p>
+        <p id="fbSummary"></p>
+
+        <h3>要件チェック</h3>
+        <div id="fbReqs"></div>
+
+        <h3>良かった点</h3>
+        <p id="fbStrengths"></p>
+
+        <h3>改善アドバイス</h3>
+        <p id="fbImprovements"></p>
+
+        <h3>添削例（自然な英語モデル）</h3>
+        <div class="corrected-box" id="fbCorrected"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 履歴詳細モーダル -->
+  <div id="historyModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 id="modalTitle" style="margin:0;"></h2>
+        <button class="btn btn-outline" id="closeModalBtn">閉じる</button>
+      </div>
+      <div class="problem-panel" id="modalProblem"></div>
+      <h3>提出したメール</h3>
+      <div class="corrected-box" id="modalBody" style="margin-bottom:14px;"></div>
+      <h3>AIからの改善アドバイス</h3>
+      <p id="modalAdvice" style="margin:0;"></p>
+    </div>
+  </div>
+
+  <!-- 世界一周 到着お祝いモーダル -->
+  <div id="tourModal" class="modal-backdrop hidden">
+    <div class="modal" style="text-align:center;">
+      <div id="tourModalContent"></div>
+      <button class="btn btn-primary" id="closeTourModalBtn" style="margin-top:16px;">OK！</button>
+    </div>
+  </div>
+
+  <script>
+    // ★Googleスプレッドシート連携用GASのURL（最新）
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzL6OCCbckg1qZg2fGLkK0uBlTpt6x8d76Sl8LngVbpNt6HDbduL9sQqa_ydiqwxLUEgg/exec";
+
+    const ALLOWED_DOMAINS = ["@soka.ed.jp", "@s.kansai.soka.ed.jp"];
+    const TEACHER_TEST_EMAIL = "k-yamagishi@soka.ed.jp";
+    const STORAGE_KEY_USER = "soka_email_user_v1";
+    const STORAGE_KEY_SUBS = "soka_email_submissions_v1";
+
+    // ===== 25か国 世界一周データ（images/stop1.jpg ～ stop25.jpg 対応） =====
+    const WORLD_TOUR_STOPS = [
+      { stop: 1,  country: "South Korea",    jp: "韓国",           flag: "🇰🇷", image: "images/stop1.jpg",  message: "Congratulations!! You've reached South Korea!" },
+      { stop: 2,  country: "China",          jp: "中国",           flag: "🇨🇳", image: "images/stop2.jpg",  message: "Congratulations!! You've reached China!" },
+      { stop: 3,  country: "Taiwan",         jp: "台湾",           flag: "🇹🇼", image: "images/stop3.jpg",  message: "Congratulations!! You've reached Taiwan!" },
+      { stop: 4,  country: "Vietnam",        jp: "ベトナム",       flag: "🇻🇳", image: "images/stop4.jpg",  message: "Congratulations!! You've reached Vietnam!" },
+      { stop: 5,  country: "Thailand",       jp: "タイ",           flag: "🇹🇭", image: "images/stop5.jpg",  message: "Congratulations!! You've reached Thailand!" },
+      { stop: 6,  country: "Singapore",      jp: "シンガポール",   flag: "🇸🇬", image: "images/stop6.jpg",  message: "Congratulations!! You've reached Singapore!" },
+      { stop: 7,  country: "Australia",      jp: "オーストラリア", flag: "🇦🇺", image: "images/stop7.jpg",  message: "Congratulations!! You've reached Australia!" },
+      { stop: 8,  country: "India",          jp: "インド",         flag: "🇮🇳", image: "images/stop8.jpg",  message: "Congratulations!! You've reached India!" },
+      { stop: 9,  country: "Italy",          jp: "イタリア",       flag: "🇮🇹", image: "images/stop9.jpg",  message: "Congratulations!! You've reached Italy!" },
+      { stop: 10, country: "Switzerland",    jp: "スイス",         flag: "🇨🇭", image: "images/stop10.jpg", message: "Congratulations!! You've reached Switzerland!" },
+      { stop: 11, country: "Germany",        jp: "ドイツ",         flag: "🇩🇪", image: "images/stop11.jpg", message: "Congratulations!! You've reached Germany!" },
+      { stop: 12, country: "France",         jp: "フランス",       flag: "🇫🇷", image: "images/stop12.jpg", message: "Congratulations!! You've reached France!" },
+      { stop: 13, country: "the UK",         jp: "イギリス",       flag: "🇬🇧", image: "images/stop13.jpg", message: "Congratulations!! You've reached the UK!" },
+      { stop: 14, country: "Spain",          jp: "スペイン",       flag: "🇪🇸", image: "images/stop14.jpg", message: "Congratulations!! You've reached Spain!" },
+      { stop: 15, country: "Morocco",        jp: "モロッコ",       flag: "🇲🇦", image: "images/stop15.jpg", message: "Congratulations!! You've reached Morocco!" },
+      { stop: 16, country: "Egypt",          jp: "エジプト",       flag: "🇪🇬", image: "images/stop16.jpg", message: "Congratulations!! You've reached Egypt!" },
+      { stop: 17, country: "Kenya",          jp: "ケニア",         flag: "🇰🇪", image: "images/stop17.jpg", message: "Congratulations!! You've reached Kenya!" },
+      { stop: 18, country: "South Africa",   jp: "南アフリカ",     flag: "🇿🇦", image: "images/stop18.jpg", message: "Congratulations!! You've reached South Africa!" },
+      { stop: 19, country: "Brazil",         jp: "ブラジル",       flag: "🇧🇷", image: "images/stop19.jpg", message: "Congratulations!! You've reached Brazil!" },
+      { stop: 20, country: "Peru",           jp: "ペルー",         flag: "🇵🇪", image: "images/stop20.jpg", message: "Congratulations!! You've reached Peru!" },
+      { stop: 21, country: "Mexico",         jp: "メキシコ",       flag: "🇲🇽", image: "images/stop21.jpg", message: "Congratulations!! You've reached Mexico!" },
+      { stop: 22, country: "the USA",        jp: "アメリカ",       flag: "🇺🇸", image: "images/stop22.jpg", message: "Congratulations!! You've reached the USA!" },
+      { stop: 23, country: "Canada",         jp: "カナダ",         flag: "🇨🇦", image: "images/stop23.jpg", message: "Congratulations!! You've reached Canada!" },
+      { stop: 24, country: "Hawaii",         jp: "ハワイ",         flag: "🇺🇸", image: "images/stop24.jpg", message: "Congratulations!! You've reached Hawaii!" },
+      { stop: 25, country: "Japan",          jp: "日本（ゴール）", flag: "🇯🇵", image: "images/stop25.jpg", message: "Congratulations!! You've made it back to Japan!" }
+    ];
+
+    const SAMPLE_ANSWER_TEMPLATE = `Dear Professor,
+
+I am writing to explain the situation regarding our upcoming assignment. Due to an unexpected issue, I would like to ask for your advice and a brief extension if possible.
+
+Thank you very much for your time and understanding.
+
+Sincerely,
+Test Student`;
+
+    let currentUser = null;
+    let submissions = [];
+    let activeProblem = null;
+    let lastGradeResult = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function isTeacherTestMode() {
+      return Boolean(
+        currentUser &&
+        currentUser.email &&
+        currentUser.email.toLowerCase().trim() === TEACHER_TEST_EMAIL
+      );
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function loadState() {
+      try {
+        currentUser = JSON.parse(localStorage.getItem(STORAGE_KEY_USER));
+        submissions = JSON.parse(localStorage.getItem(STORAGE_KEY_SUBS)) || [];
+      } catch {
+        currentUser = null;
+        submissions = [];
+      }
+    }
+
+    function saveSubmissions() {
+      localStorage.setItem(STORAGE_KEY_SUBS, JSON.stringify(submissions));
+    }
+
+    function renderTourCard(completedCount) {
+      if (completedCount <= 0) {
+        return `
+          <div class="tour-card">
+            <div style="font-size:2rem;">🛫🇯🇵</div>
+            <h3 style="margin:6px 0 4px;">出発準備完了！</h3>
+            <p style="margin:0; color:var(--muted); font-size:0.92rem;">最初の課題を提出して、世界一周の旅に出発しましょう。</p>
+          </div>
+        `;
+      }
+      const index = Math.min(completedCount, WORLD_TOUR_STOPS.length) - 1;
+      const current = WORLD_TOUR_STOPS[index];
+      return `
+        <div class="tour-card">
+          <div style="font-weight:bold; color:var(--primary); margin-bottom:6px;">
+            Stop ${current.stop} / ${WORLD_TOUR_STOPS.length}：${current.flag} ${current.jp}
+          </div>
+          <div class="tour-img-wrap">
+            <img
+              src="${current.image}"
+              alt="Stop ${current.stop} ${current.country}"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+            />
+            <div style="display:none; font-size:3rem; padding:24px 0;">${current.flag}</div>
+          </div>
+          <div class="tour-msg">${current.message}</div>
+        </div>
+      `;
+    }
+
+    function showTourModal(completedCount) {
+      $("tourModalContent").innerHTML = renderTourCard(completedCount);
+      $("tourModal").classList.remove("hidden");
+    }
+
+    function updateTeacherHelperButton() {
+      const existing = document.getElementById("teacher-sample-btn");
+      if (!isTeacherTestMode()) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (!existing) {
+        const btn = document.createElement("button");
+        btn.id = "teacher-sample-btn";
+        btn.type = "button";
+        btn.textContent = "🧪 サンプル解答を入力（教員用）";
+        btn.style.cssText =
+          "position:fixed; bottom:16px; right:16px; z-index:9999; padding:10px 14px; " +
+          "background:#0f766e; color:#fff; border:none; border-radius:999px; " +
+          "font-weight:bold; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.2);";
+        btn.onclick = () => {
+          const ta = $("emailBody");
+          if (ta) {
+            ta.value = SAMPLE_ANSWER_TEMPLATE;
+            ta.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        };
+        document.body.appendChild(btn);
+      }
+    }
+
+    function showView(viewId) {
+      ["loginView", "dashboardView", "editorView"].forEach(id => {
+        $(id).classList.toggle("hidden", id !== viewId);
+      });
+    }
+
+    function renderApp() {
+      if (!currentUser) {
+        $("headerUser").classList.add("hidden");
+        updateTeacherHelperButton();
+        showView("loginView");
+        return;
+      }
+      $("headerUser").classList.remove("hidden");
+      $("userDisplay").textContent = `${currentUser.name} (${currentUser.email})`;
+      updateTeacherHelperButton();
+      renderDashboard();
+      showView("dashboardView");
+    }
+
+    function renderDashboard() {
+      const mySubs = submissions.filter(s => s.email === currentUser.email);
+      const completedCount = mySubs.length;
+      const total = window.PROBLEMS.length;
+      const pct = Math.round((completedCount / total) * 100);
+
+      $("progressBar").style.width = `${pct}%`;
+      $("progressText").textContent = `問題 ${completedCount} / ${total} クリア`;
+      $("worldTourCard").innerHTML = renderTourCard(completedCount);
+
+      if (completedCount > 0) {
+        const avg = (mySubs.reduce((a, b) => a + b.score, 0) / completedCount).toFixed(1);
+        $("avgScoreText").textContent = `平均スコア: ${avg} / 5`;
+        const latestAdvice = mySubs[mySubs.length - 1].improvements || "引き続き丁寧な表現を心がけましょう！";
+        $("adviceSummary").textContent = `直近の提出（問題${mySubs[mySubs.length - 1].problemId}）でのアドバイス：${latestAdvice}`;
+      } else {
+        $("avgScoreText").textContent = "平均スコア: --";
+        $("adviceSummary").textContent = "まだ提出履歴がありません。最初の1問に挑戦して、AIからフィードバックをもらいましょう！";
+      }
+
+      // 本日の課題（1日1問ロック。※教員テストモード時は連続で確認可能）
+      const todayStr = getTodayStr();
+      const doneToday = mySubs.some(s => s.date === todayStr);
+
+      if (completedCount >= total) {
+        $("todayBadge").textContent = "全25問コンプリート！";
+        $("todayBadge").className = "badge badge-done";
+        $("todayTitle").textContent = "おめでとうございます！すべての課題を達成しました。";
+        $("todayDesc").textContent = "下の履歴からいつでも過去の解答を振り返ることができます。";
+        $("openTodayBtn").classList.add("hidden");
+      } else if (doneToday && !isTeacherTestMode()) {
+        $("todayBadge").textContent = "本日の課題 完了";
+        $("todayBadge").className = "badge badge-done";
+        $("todayTitle").textContent = `次は 問題 ${completedCount + 1}（明日解放）`;
+        $("todayDesc").textContent = "今日の分はすでに提出済みです。1日1問ペースで、また明日挑戦しましょう！";
+        $("openTodayBtn").classList.add("hidden");
+      } else {
+        const nextProb = window.PROBLEMS[completedCount];
+        $("todayBadge").textContent = isTeacherTestMode()
+          ? `🧪 教員テストモード • ${nextProb.stage}`
+          : `本日の課題 • ${nextProb.stage}`;
+        $("todayBadge").className = "badge";
+        $("todayTitle").textContent = `問題 ${nextProb.id}：${nextProb.title}`;
+        $("todayDesc").textContent = `宛先: ${nextProb.to} ／ 件名: ${nextProb.subject}`;
+        $("openTodayBtn").classList.remove("hidden");
+        $("openTodayBtn").onclick = () => openEditor(nextProb);
+      }
+
+      // 履歴
+      const listEl = $("historyList");
+      if (mySubs.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--muted); font-size:0.92rem; margin:0;">提出済みの問題がここに表示されます。</p>`;
+      } else {
+        listEl.innerHTML = "";
+        [...mySubs].reverse().forEach(sub => {
+          const prob = window.PROBLEMS.find(p => p.id === sub.problemId);
+          const item = document.createElement("div");
+          item.className = "history-item";
+          item.innerHTML = `
+            <div>
+              <strong>問題 ${sub.problemId}：${prob ? prob.title : ""}</strong>
+              <div style="font-size:0.82rem; color:var(--muted);">提出日: ${sub.date}</div>
+            </div>
+            <span class="score-pill">${sub.score} / 5</span>
+          `;
+          item.onclick = () => openHistoryModal(sub, prob);
+          listEl.appendChild(item);
+        });
+      }
+    }
+
+    function openEditor(prob) {
+      activeProblem = prob;
+      lastGradeResult = null;
+      $("editorStageBadge").textContent = prob.stage;
+      $("editorProblemNum").textContent = `問題 ${prob.id} / ${window.PROBLEMS.length}`;
+      $("editorTitle").textContent = prob.title;
+      $("editorSituation").textContent = prob.situation;
+      $("editorReqs").innerHTML = prob.reqs.map(r => `<li>${r}</li>`).join("");
+      $("editorTo").textContent = prob.to;
+      $("editorSubject").textContent = prob.subject;
+
+      if (isTeacherTestMode()) {
+        $("emailBody").value = SAMPLE_ANSWER_TEMPLATE;
+        $("teacherQuickSubmitBtn").classList.remove("hidden");
+      } else {
+        $("emailBody").value = "";
+        $("teacherQuickSubmitBtn").classList.add("hidden");
+      }
+      const words = $("emailBody").value.trim().split(/\s+/).filter(Boolean).length;
+      $("wordCount").textContent = words;
+
+      $("feedbackPanel").classList.add("hidden");
+      $("submitBtn").classList.add("hidden");
+      showView("editorView");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openHistoryModal(sub, prob) {
+      $("modalTitle").textContent = `問題 ${sub.problemId}：${prob ? prob.title : ""} (${sub.score}/5)`;
+      $("modalProblem").innerHTML = prob
+        ? `<strong>Situation:</strong><p style="margin:4px 0 0;">${prob.situation}</p>`
+        : "";
+      $("modalBody").textContent = sub.body;
+      $("modalAdvice").textContent = sub.improvements || "なし";
+      $("historyModal").classList.remove("hidden");
+    }
+
+    // イベント設定
+    $("loginBtn").onclick = () => {
+      const email = $("emailInput").value.trim().toLowerCase();
+      const name = $("nameInput").value.trim();
+      const err = $("loginError");
+      err.textContent = "";
+
+      if (!ALLOWED_DOMAINS.some(d => email.endsWith(d))) {
+        err.textContent = "学校ドメイン（@soka.ed.jp または @s.kansai.soka.ed.jp）のメールアドレスを入力してください。";
+        return;
+      }
+      if (!name) {
+        err.textContent = "カタカナ氏名を入力してください。";
+        return;
+      }
+
+      currentUser = { email, name };
+      localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+      renderApp();
+    };
+
+    $("logoutBtn").onclick = () => {
+      localStorage.removeItem(STORAGE_KEY_USER);
+      currentUser = null;
+      renderApp();
+    };
+
+    $("backToDashBtn").onclick = () => {
+      renderDashboard();
+      showView("dashboardView");
+    };
+
+    $("closeModalBtn").onclick = () => {
+      $("historyModal").classList.add("hidden");
+    };
+
+    $("closeTourModalBtn").onclick = () => {
+      $("tourModal").classList.add("hidden");
+    };
+
+    $("emailBody").oninput = () => {
+      const words = $("emailBody").value.trim().split(/\s+/).filter(Boolean).length;
+      $("wordCount").textContent = words;
+    };
+
+    $("gradeBtn").onclick = async () => {
+      const body = $("emailBody").value.trim();
+      if (body.length < 10) {
+        alert("もう少し英文メールを入力してから採点を受けてください。");
+        return;
+      }
+
+      const btn = $("gradeBtn");
+      btn.disabled = true;
+      btn.textContent = "AIが採点中です...";
+
+      try {
+        const res = await fetch("/api/grade", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            problem: activeProblem,
+            emailBody: body,
+            studentName: currentUser.name
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "採点に失敗しました。");
+        }
+
+        lastGradeResult = data;
+        const panel = $("feedbackPanel");
+        panel.classList.remove("hidden", "passed", "retry");
+        panel.classList.add(data.passed ? "passed" : "retry");
+
+        $("fbScore").textContent = `${data.score} / 5`;
+        $("fbStatusMsg").textContent = data.passed
+          ? "🎉 合格ライン（4点以上）クリア！「提出（送信）する」ボタンを押して完了しましょう。"
+          : "✏️ あと一歩！改善アドバイスを参考にして書き直し、もう一度採点を受けましょう（4点以上で提出できます）。";
+        $("fbStatusMsg").style.color = data.passed ? "var(--success)" : "#b86b11";
+        $("fbSummary").textContent = data.summary || "";
+
+        $("fbReqs").innerHTML = (data.requirementsCheck || []).map(rc => `
+          <div class="req-item">
+            <strong>${rc.met ? "✅" : "⚠️"} ${rc.req}</strong><br>
+            <span style="color:var(--muted);">${rc.comment || ""}</span>
+          </div>
+        `).join("");
+
+        $("fbStrengths").textContent = data.strengths || "";
+        $("fbImprovements").textContent = data.improvements || "";
+        $("fbCorrected").textContent = data.correctedEmail || "";
+
+        $("submitBtn").classList.toggle("hidden", !data.passed);
+        panel.scrollIntoView({ behavior: "smooth" });
+      } catch (e) {
+        alert("採点エラー: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "AI採点を受ける";
+      }
+    };
+
+    async function completeSubmission(score, improvements, skipGas) {
+      const record = {
+        email: currentUser.email,
+        name: currentUser.name,
+        problemId: activeProblem.id,
+        date: getTodayStr(),
+        score: score,
+        body: $("emailBody").value.trim(),
+        improvements: improvements || ""
+      };
+
+      submissions.push(record);
+      saveSubmissions();
+
+      // GASへ送信してスプレッドシートに記録（教員テスト提出時はスキップ可）
+      if (GAS_WEBAPP_URL && !skipGas) {
+        try {
+          await fetch(GAS_WEBAPP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(record)
+          });
+        } catch (e) {
+          console.error("GAS送信エラー:", e);
+        }
+      }
+
+      const myCount = submissions.filter(s => s.email === currentUser.email).length;
+      renderDashboard();
+      showView("dashboardView");
+      showTourModal(myCount);
+    }
+
+    $("submitBtn").onclick = async () => {
+      if (!lastGradeResult || !lastGradeResult.passed) return;
+      await completeSubmission(lastGradeResult.score, lastGradeResult.improvements || "", false);
+    };
+
+    $("teacherQuickSubmitBtn").onclick = async () => {
+      if (!isTeacherTestMode()) return;
+      await completeSubmission(5, "（教員テスト提出）", true);
+    };
+
+    loadState();
+    renderApp();
+  </script>
+</body>
+</html>

@@ -475,16 +475,16 @@
     const STORAGE_KEY_USER = "soka_email_user_v1";
     const STORAGE_KEY_SUBS = "soka_email_submissions_v1";
 
-    // ===== 25か国 世界一周データ（images/stop1.jpg ～ stop25.jpg 対応） =====
+// ===== 25か国 世界一周データ（images/stop1.jpg ～ stop25.jpg 完全一致版） =====
     const WORLD_TOUR_STOPS = [
       { stop: 1,  country: "South Korea",    jp: "韓国",           flag: "🇰🇷", image: "images/stop1.jpg",  message: "Congratulations!! You've reached South Korea!" },
       { stop: 2,  country: "China",          jp: "中国",           flag: "🇨🇳", image: "images/stop2.jpg",  message: "Congratulations!! You've reached China!" },
-      { stop: 3,  country: "Taiwan",         jp: "台湾",           flag: "🇹🇼", image: "images/stop3.jpg",  message: "Congratulations!! You've reached Taiwan!" },
-      { stop: 4,  country: "Vietnam",        jp: "ベトナム",       flag: "🇻🇳", image: "images/stop4.jpg",  message: "Congratulations!! You've reached Vietnam!" },
-      { stop: 5,  country: "Thailand",       jp: "タイ",           flag: "🇹🇭", image: "images/stop5.jpg",  message: "Congratulations!! You've reached Thailand!" },
-      { stop: 6,  country: "Singapore",      jp: "シンガポール",   flag: "🇸🇬", image: "images/stop6.jpg",  message: "Congratulations!! You've reached Singapore!" },
-      { stop: 7,  country: "Australia",      jp: "オーストラリア", flag: "🇦🇺", image: "images/stop7.jpg",  message: "Congratulations!! You've reached Australia!" },
-      { stop: 8,  country: "India",          jp: "インド",         flag: "🇮🇳", image: "images/stop8.jpg",  message: "Congratulations!! You've reached India!" },
+      { stop: 3,  country: "Vietnam",        jp: "ベトナム",       flag: "🇻🇳", image: "images/stop3.jpg",  message: "Congratulations!! You've reached Vietnam!" },
+      { stop: 4,  country: "Thailand",       jp: "タイ",           flag: "🇹🇭", image: "images/stop4.jpg",  message: "Congratulations!! You've reached Thailand!" },
+      { stop: 5,  country: "India",          jp: "インド",         flag: "🇮🇳", image: "images/stop5.jpg",  message: "Congratulations!! You've reached India!" },
+      { stop: 6,  country: "the UAE (Dubai)",jp: "UAE（ドバイ）",  flag: "🇦🇪", image: "images/stop6.jpg",  message: "Congratulations!! You've reached the UAE (Dubai)!" },
+      { stop: 7,  country: "Turkey",         jp: "トルコ",         flag: "🇹🇷", image: "images/stop7.jpg",  message: "Congratulations!! You've reached Turkey!" },
+      { stop: 8,  country: "Greece",         jp: "ギリシャ",       flag: "🇬🇷", image: "images/stop8.jpg",  message: "Congratulations!! You've reached Greece!" },
       { stop: 9,  country: "Italy",          jp: "イタリア",       flag: "🇮🇹", image: "images/stop9.jpg",  message: "Congratulations!! You've reached Italy!" },
       { stop: 10, country: "Switzerland",    jp: "スイス",         flag: "🇨🇭", image: "images/stop10.jpg", message: "Congratulations!! You've reached Switzerland!" },
       { stop: 11, country: "Germany",        jp: "ドイツ",         flag: "🇩🇪", image: "images/stop11.jpg", message: "Congratulations!! You've reached Germany!" },
@@ -498,10 +498,10 @@
       { stop: 19, country: "Brazil",         jp: "ブラジル",       flag: "🇧🇷", image: "images/stop19.jpg", message: "Congratulations!! You've reached Brazil!" },
       { stop: 20, country: "Peru",           jp: "ペルー",         flag: "🇵🇪", image: "images/stop20.jpg", message: "Congratulations!! You've reached Peru!" },
       { stop: 21, country: "Mexico",         jp: "メキシコ",       flag: "🇲🇽", image: "images/stop21.jpg", message: "Congratulations!! You've reached Mexico!" },
-      { stop: 22, country: "the USA",        jp: "アメリカ",       flag: "🇺🇸", image: "images/stop22.jpg", message: "Congratulations!! You've reached the USA!" },
+      { stop: 22, country: "the USA",        jp: "アメリカ本土",   flag: "🇺🇸", image: "images/stop22.jpg", message: "Congratulations!! You've reached the USA!" },
       { stop: 23, country: "Canada",         jp: "カナダ",         flag: "🇨🇦", image: "images/stop23.jpg", message: "Congratulations!! You've reached Canada!" },
       { stop: 24, country: "Hawaii",         jp: "ハワイ",         flag: "🇺🇸", image: "images/stop24.jpg", message: "Congratulations!! You've reached Hawaii!" },
-      { stop: 25, country: "Japan",          jp: "日本（ゴール）", flag: "🇯🇵", image: "images/stop25.jpg", message: "Congratulations!! You've made it back to Japan!" }
+      { stop: 25, country: "Japan",          jp: "日本（帰国）",   flag: "🇯🇵", image: "images/stop25.jpg", message: "Congratulations!! You've made it back to Japan!" }
     ];
 
     const SAMPLE_ANSWER_TEMPLATE = `Dear Professor,
